@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All My Sons — Interactive Learning Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            surface: '#FFFFFF',
+            slatechar: '#1E242B',
+            mutedtext: '#525B64',
+            sage: '#3A5A40',
+            sagelight: '#EDF2EE',
+            amberwarm: '#B67B3E',
+            amberlight: '#F7F0E6',
+            borderline: '#E5DFD5',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E242B;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Timeline reveal animations */
+    .timeline-item {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .timeline-item.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .timeline-marker {
+      transform: scale(0.82);
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, color 0.4s ease;
+    }
+
+    .timeline-item.in-view .timeline-marker {
+      transform: scale(1);
+      background-color: #3A5A40;
+      border-color: #FAF8F5;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(58, 90, 64, 0.18);
+    }
+
+    /* Smooth accordion drawers */
+    .detail-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.36s cubic-bezier(0.25, 0.8, 0.25, 1),
+        opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .detail-drawer.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .detail-drawer-inner {
+      overflow: hidden;
+    }
+
+    .chevron-icon {
+      transition: transform 0.28s ease;
+    }
+
+    button[aria-expanded="true"] .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    .editorial-card {
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .editorial-card:hover {
+      box-shadow: 0 14px 32px -12px rgba(30, 36, 43, 0.09);
+      border-color: #D5CCC0;
+    }
+
+    #timeline-progress {
+      transition: height 0.08s linear;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sagelight selection:text-sage">
+
+  <!-- 1. Sticky Top Reading-Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-borderline/70">
+    <div id="reading-progress" class="h-full bg-sage w-0 transition-[width] duration-75"></div>
+  </div>
+
+  <!-- Clean Sticky Header -->
+  <header class="sticky top-1 z-40 bg-cream/92 backdrop-blur-md border-b border-borderline">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="font-serif text-lg sm:text-xl font-semibold text-slatechar tracking-tight truncate">
+        All My Sons
+      </a>
+      <nav aria-label="Primary navigation" class="flex items-center gap-4 sm:gap-7 text-sm font-medium text-mutedtext">
+        <a href="#overview" class="hidden sm:inline hover:text-sage transition-colors py-1">Overview</a>
+        <a href="#themes" class="hidden sm:inline hover:text-sage transition-colors py-1">Themes</a>
+        <a href="#timeline" class="hover:text-sage transition-colors py-1">Timeline</a>
+        <button
+          id="btn-toggle-all-notes"
+          type="button"
+          class="px-4 py-1.5 rounded-full bg-surface border border-borderline text-slatechar text-xs sm:text-sm font-medium hover:border-sage/60 hover:text-sage transition-colors whitespace-nowrap"
+        >
+          Expand All Notes
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- 2. Hero & Overview Section -->
+    <section id="overview" class="max-w-5xl mx-auto px-5 sm:px-8 pt-16 pb-12 sm:pt-24 sm:pb-16">
+      <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
+        <p class="text-xs sm:text-sm font-medium uppercase tracking-[0.2em] text-amberwarm mb-4">
+          Arthur Miller’s Three-Act Tragedy (1947)
+        </p>
+        <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-slatechar leading-[1.12] mb-5">
+          All My Sons — Interactive Learning Guide
+        </h1>
+        <p class="text-base sm:text-lg text-mutedtext leading-relaxed">
+          A structured literary and grammatical study guide tracing guilt, denial, and moral reckoning across the Keller family’s final day.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#timeline"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-sage text-white text-sm font-medium shadow-sm hover:bg-[#2E4933] transition-colors"
+          >
+            Explore the Timeline
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+          <a
+            href="#themes"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-surface border border-borderline text-slatechar text-sm font-medium hover:border-sage/50 transition-colors"
+          >
+            Core Themes
+          </a>
+        </div>
+      </div>
+
+      <!-- High-Level Overview Card -->
+      <div class="bg-surface border border-borderline rounded-2xl p-7 sm:p-10 md:p-12 shadow-sm">
+        <div class="max-w-3xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-sage mb-3">
+            High-Level Overview
+          </p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slatechar mb-4">
+            A post-WWII American family confronted by an unburied crime
+          </h2>
+          <p class="text-mutedtext text-base leading-relaxed mb-4">
+            Set in the secluded backyard of a post-World War II American home, <em>All My Sons</em> unfolds over less than twenty-four hours. Joe Keller maintains a prosperous, neighborly image while his wife Kate refuses to accept that their pilot son Larry died in combat.
+          </p>
+          <p class="text-mutedtext text-base leading-relaxed">
+            Three years earlier, the Keller–Deever plant shipped cracked P-40 aircraft cylinder heads to the U.S. Air Force, causing the deaths of twenty-one pilots. Joe Keller won exoneration on appeal while his former partner Steve Deever was imprisoned—until Ann Deever’s return and George’s arrival from Columbus force the truth into the open.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Core Themes Grid -->
+      <div id="themes" class="pt-14 sm:pt-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amberwarm mb-2">
+              Core Themes
+            </p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-slatechar">
+              Four thematic pillars
+            </h2>
+          </div>
+          <p class="text-sm text-mutedtext">Ethical and dramatic tensions in the play</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <article class="editorial-card bg-surface border border-borderline rounded-2xl p-6 sm:p-7">
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sagelight text-sage mb-4">
+              Theme 01
+            </span>
+            <h3 class="font-serif text-xl font-semibold text-slatechar mb-2">
+              Individual vs. Social Responsibility
+            </h3>
+            <p class="text-sm text-mutedtext leading-relaxed">
+              Miller tests whether a citizen’s duty stops at the backyard fence or extends to every pilot and neighbor in the wider community.
+            </p>
+          </article>
+
+          <article class="editorial-card bg-surface border border-borderline rounded-2xl p-6 sm:p-7">
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amberlight text-amberwarm mb-4">
+              Theme 02
+            </span>
+            <h3 class="font-serif text-xl font-semibold text-slatechar mb-2">
+              Guilt, Denial &amp; The Illusion of Innocence
+            </h3>
+            <p class="text-sm text-mutedtext leading-relaxed">
+              Horoscopes, selective memory, and polite routines let Joe and Kate postpone accountability until language and evidence break their defenses.
+            </p>
+          </article>
+
+          <article class="editorial-card bg-surface border border-borderline rounded-2xl p-6 sm:p-7">
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amberlight text-amberwarm mb-4">
+              Theme 03
+            </span>
+            <h3 class="font-serif text-xl font-semibold text-slatechar mb-2">
+              The American Dream &amp; War Profiteering
+            </h3>
+            <p class="text-sm text-mutedtext leading-relaxed">
+              The play critiques postwar materialism when financial survival and status are bought at the expense of human life and public trust.
+            </p>
+          </article>
+
+          <article class="editorial-card bg-surface border border-borderline rounded-2xl p-6 sm:p-7">
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sagelight text-sage mb-4">
+              Theme 04
+            </span>
+            <h3 class="font-serif text-xl font-semibold text-slatechar mb-2">
+              Fatherhood &amp; Moral Legacy
+            </h3>
+            <p class="text-sm text-mutedtext leading-relaxed">
+              Chris’s disillusionment and Larry’s final letter redefine inheritance—showing that parents pass down ethical standards, not merely property.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subtle Divider -->
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 my-4 sm:my-8">
+      <div class="h-px bg-borderline"></div>
+    </div>
+
+    <!-- 3. Animated Vertical Timeline Section -->
+    <section id="timeline" class="max-w-5xl mx-auto px-5 sm:px-8 py-10 sm:py-16">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sage mb-2.5">
+          Chronological Sequence
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-slatechar mb-3">
+          Timeline of Key Events
+        </h2>
+        <p class="text-sm sm:text-base text-mutedtext leading-relaxed">
+          Scroll down to animate the timeline spine, inspect each scene illustration, and expand quotes or grammatical notes.
+        </p>
+      </div>
+
+      <!-- Timeline Container -->
+      <div id="timeline-wrapper" class="relative pt-3 pb-10">
+        <!-- Base Spine (left on mobile, centered on desktop) -->
+        <div
+          aria-hidden="true"
+          class="absolute top-0 bottom-0 left-[22px] md:left-1/2 md:-translate-x-1/2 w-[2px] bg-borderline rounded-full"
+        ></div>
+        <!-- Animated Scroll-Filled Spine -->
+        <div
+          id="timeline-progress"
+          aria-hidden="true"
+          class="absolute top-0 left-[22px] md:left-1/2 md:-translate-x-1/2 w-[2px] bg-sage rounded-full"
+          style="height: 0%;"
+        ></div>
+
+        <!-- Dynamic Event Nodes -->
+        <div id="timeline-events" class="space-y-12 md:space-y-16 relative z-10"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-borderline bg-cream py-8 mt-6">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-mutedtext">
+      <p>Interactive Learning Guide &middot; <span class="font-medium text-slatechar">All My Sons</span> by Arthur Miller (1947)</p>
+      <p class="text-mutedtext/80">Editorial Study Edition</p>
+    </div>
+  </footer>
+
+  <!-- 4. Floating Back to Top Button -->
+  <button
+    id="back-to-top"
+    type="button"
+    aria-label="Back to top"
+    class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-slatechar text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none translate-y-3 transition-all duration-300 hover:bg-sage"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <script>
+    /**
+     * Six chronological events for Arthur Miller's "All My Sons",
+     * each paired with a real photograph with people (Wikimedia Commons / Pexels) chosen to match the scene's mood.
+     */
+    const EVENTS_DATA = [
+      {
+        id: 'event-1',
+        number: '01',
+        badge: 'Act I · Morning',
+        title: 'Act I: The Fallen Apple Tree & The Keller Backyard',
+        caption: 'Joe Keller reading the newspaper beside the snapped memorial apple tree',
+        summary:
+          'Shortly after World War II, Joe Keller sits in his secluded suburban backyard reading the newspaper beside the snapped memorial apple tree planted for Larry. Neighbors Frank Lubey and Dr. Jim Bayliss visit, revealing that Kate asked Frank to cast Larry’s horoscope.',
+        quote: '“The tree snapped right in front of me... and I like... came to.”',
+        significance:
+          'The fruit-bearing tree lying broken beside its stump externalizes the fragility of the Kellers’ postwar comfort and foreshadows the collapse of their alibi.',
+        grammar: [
+          {
+            label: 'Past Simple vs. Past Continuous',
+            text: 'Contrasts a completed rupture (“snapped”) with ongoing background memory (“was in training”), anchoring Kate’s grief in an irreversible moment.',
+          },
+          {
+            label: 'Colloquial Register & Modals',
+            text: 'Joe’s everyday contractions and epistemic modals (“must’ve”) project folksy innocence while masking a calculated cover-up.',
+          },
+        ],
+        image: {
+          src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Reading_a_newspaper._Catania%2C_Italy.jpg?width=1280',
+          alt: 'A man reading a newspaper outdoors',
+          credit: 'Wikimedia Commons',
+          creditUrl: 'https://commons.wikimedia.org/wiki/File:Reading_a_newspaper._Catania%2C_Italy.jpg',
+        },
+        // Shown only if the photo cannot load (e.g. offline or a sandboxed preview)
+        fallbackSvg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Joe Keller reading beside the fallen apple tree">
+            <rect width="640" height="360" fill="#F3EFE6"/>
+            <path d="M0 258 Q320 232 640 260 L640 360 L0 360 Z" fill="#DCE5DC"/>
+            <rect x="420" y="128" width="168" height="132" rx="4" fill="#FFFFFF" stroke="#1E242B" stroke-width="2"/>
+            <polygon points="405,128 504,74 603,128" fill="#3A5A40"/>
+            <rect x="454" y="176" width="44" height="84" fill="#E9E2D6" stroke="#1E242B" stroke-width="1.5"/>
+            <rect x="518" y="164" width="46" height="44" fill="#F7F0E6" stroke="#1E242B" stroke-width="1.5"/>
+            <path d="M118 294 L132 214 L154 220 L164 294 Z" fill="#525B64"/>
+            <path d="M146 222 L322 276 L314 294 L138 240 Z" fill="#3A5A40"/>
+            <circle cx="322" cy="264" r="34" fill="#3A5A40" fill-opacity="0.22"/>
+            <circle cx="238" cy="282" r="7" fill="#B67B3E"/>
+            <circle cx="276" cy="296" r="6" fill="#B67B3E"/>
+            <circle cx="378" cy="202" r="16" fill="#1E242B"/>
+            <path d="M354 286 C358 232, 368 220, 378 220 C390 220, 400 232, 404 286 Z" fill="#1E242B"/>
+            <rect x="334" y="236" width="42" height="32" rx="3" fill="#FFFFFF" stroke="#1E242B" stroke-width="1.8"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'event-2',
+        number: '02',
+        badge: 'Act I · Night Memory',
+        title: "Act I: Kate's Dream & The Stormy Night",
+        caption: 'Kate Keller on the porch during the storm as Larry’s memorial tree gives way',
+        summary:
+          'Kate recounts waking in the storm to a vision of Larry flying low over the house calling for his mother—right as the wind tore his memorial tree apart. She demands that everyone act as though Larry is still returning.',
+        quote: '“Because if he’s not coming back, then I’ll kill myself!”',
+        significance:
+          'Establishes Kate’s psychological bargain: refusing to mourn Larry shields her from confronting the moral guilt of Joe’s wartime shipment.',
+        grammar: [
+          {
+            label: 'Real Conditional Threat',
+            text: '“If + present simple, will/’ll + base verb” frames Kate’s denial as an immediate survival ultimatum rather than a hypothetical wish.',
+          },
+          {
+            label: 'Verbs of Perception & Projection',
+            text: 'Sensory verbs (“heard”, “saw”) blur dream and reality, turning weather into an accusation.',
+          },
+        ],
+        image: {
+          src: 'https://images.pexels.com/photos/2948271/pexels-photo-2948271.jpeg?auto=compress&cs=tinysrgb&w=1260',
+          alt: 'Backlit silhouette of a woman standing in the rain',
+          credit: 'Pexels',
+          creditUrl: 'https://www.pexels.com/photo/2948271/',
+        },
+        // Shown only if the photo cannot load (e.g. offline or a sandboxed preview)
+        fallbackSvg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kate on the porch during the stormy night">
+            <rect width="640" height="360" fill="#232B33"/>
+            <path d="M0 272 Q320 250 640 274 L640 360 L0 360 Z" fill="#2E3B35"/>
+            <line x1="80" y1="40" x2="54" y2="120" stroke="#FAF8F5" stroke-opacity="0.22" stroke-width="1.5"/>
+            <line x1="190" y1="24" x2="164" y2="104" stroke="#FAF8F5" stroke-opacity="0.22" stroke-width="1.5"/>
+            <line x1="310" y1="48" x2="284" y2="128" stroke="#FAF8F5" stroke-opacity="0.22" stroke-width="1.5"/>
+            <rect x="355" y="96" width="215" height="176" rx="4" fill="#FAF8F5" fill-opacity="0.92"/>
+            <polygon points="340,96 462,44 585,96" fill="#B67B3E"/>
+            <rect x="404" y="146" width="66" height="126" fill="#F7F0E6" stroke="#1E242B" stroke-width="1.5"/>
+            <circle cx="437" cy="186" r="18" fill="#1E242B"/>
+            <path d="M414 272 C418 216, 428 206, 437 206 C448 206, 458 216, 462 272 Z" fill="#1E242B"/>
+            <path d="M118 294 L132 226 L264 276 L256 292 L126 244 Z" fill="#B67B3E"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'event-3',
+        number: '03',
+        badge: 'Act I · Afternoon',
+        title: "Act I: Chris & Ann's Reunion and Proposal",
+        caption: 'Chris Keller and Ann Deever speaking in the sunlit backyard',
+        summary:
+          'Ann Deever—Larry’s former fiancée and Steve Deever’s daughter—accepts Chris’s marriage proposal in the afternoon sun. Chris confesses his postwar guilt and vows to build a clean, honorable life.',
+        quote: '“I want a family, I want some kids, I want to build something that I can give myself to.”',
+        significance:
+          'Creates romantic hope that directly threatens Kate’s shrine to Larry, setting the emotional collision of Act II in motion.',
+        grammar: [
+          {
+            label: 'Parallel Infinitive Clauses',
+            text: 'Repeated “to-infinitives” (“to have”, “to build”, “to give”) give Chris’s idealism an earnest, rhythmic cadence.',
+          },
+          {
+            label: 'First Conditional Ultimatum',
+            text: 'Links future domestic happiness to a moral break from past compromises.',
+          },
+        ],
+        image: {
+          src: 'https://images.pexels.com/photos/975340/pexels-photo-975340.jpeg?auto=compress&cs=tinysrgb&w=1260',
+          alt: 'A couple talking as they stroll through a sunny park',
+          credit: 'Pexels',
+          creditUrl: 'https://www.pexels.com/photo/975340/',
+        },
+        // Shown only if the photo cannot load (e.g. offline or a sandboxed preview)
+        fallbackSvg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chris and Ann talking in the sunlit backyard">
+            <rect width="640" height="360" fill="#F7F2E8"/>
+            <polygon points="0,0 310,0 470,360 0,360" fill="#B67B3E" fill-opacity="0.14"/>
+            <path d="M0 264 Q320 242 640 264 L640 360 L0 360 Z" fill="#DCE5DD"/>
+            <circle cx="248" cy="152" r="24" fill="#3A5A40"/>
+            <path d="M208 286 C212 214, 228 186, 248 186 C268 186, 284 214, 288 286 Z" fill="#3A5A40"/>
+            <circle cx="386" cy="158" r="22" fill="#B67B3E"/>
+            <path d="M348 286 C352 218, 368 192, 386 192 C406 192, 422 218, 426 286 Z" fill="#B67B3E"/>
+            <path d="M276 218 Q318 206 356 220" fill="none" stroke="#1E242B" stroke-width="2" stroke-dasharray="4 4"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'event-4',
+        number: '04',
+        badge: 'Act II · Twilight',
+        title: "Act II: George's Confrontation & Kate's Slip of the Tongue",
+        caption: 'George confronting Joe and Chris at twilight while Kate watches from the porch',
+        summary:
+          'George arrives from visiting Steve in prison, accusing Joe of ordering the cracked cylinder heads and faking the flu. Kate’s slip—claiming Joe hasn’t been sick in fifteen years—shatters Joe’s alibi and forces Chris to confront his father’s guilt.',
+        quote: '“Your brother’s alive, darling, because if he’s dead, your father killed him.”',
+        significance:
+          'The play’s structural turning point: grammar itself betrays the family’s cover story before a single document is read.',
+        grammar: [
+          {
+            label: 'Present Perfect Negative',
+            text: '“He hasn’t been sick in fifteen years” bridges past and present, directly contradicting Joe’s wartime flu excuse.',
+          },
+          {
+            label: 'Nested Causal-Conditional Syntax',
+            text: '“Because if…” fuses denial and accusation into one irreversible logical trap.',
+          },
+        ],
+        image: {
+          src: 'https://images.pexels.com/photos/6669840/pexels-photo-6669840.jpeg?auto=compress&cs=tinysrgb&w=1260',
+          alt: 'Two people sitting back to back, caught in an emotional conflict',
+          credit: 'Pexels',
+          creditUrl: 'https://www.pexels.com/photo/6669840/',
+        },
+        // Shown only if the photo cannot load (e.g. offline or a sandboxed preview)
+        fallbackSvg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="George confronting Joe and Chris at twilight">
+            <rect width="640" height="360" fill="#2E3742"/>
+            <path d="M0 268 Q320 248 640 268 L640 360 L0 360 Z" fill="#3B4742"/>
+            <rect x="415" y="114" width="184" height="156" rx="4" fill="#FAF8F5" fill-opacity="0.92"/>
+            <circle cx="508" cy="176" r="16" fill="#3A5A40"/>
+            <circle cx="176" cy="154" r="22" fill="#B67B3E"/>
+            <path d="M142 288 C146 218, 160 186, 176 186 C194 186, 208 218, 212 288 Z" fill="#B67B3E"/>
+            <circle cx="272" cy="158" r="22" fill="#525B64"/>
+            <path d="M238 288 C242 220, 256 190, 272 190 C290 190, 304 220, 308 288 Z" fill="#525B64"/>
+            <circle cx="352" cy="156" r="23" fill="#1E242B"/>
+            <path d="M316 288 C320 218, 336 188, 352 188 C370 188, 386 218, 390 288 Z" fill="#1E242B"/>
+            <line x1="198" y1="178" x2="246" y2="178" stroke="#F7F0E6" stroke-width="2.5"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'event-5',
+        number: '05',
+        badge: 'Act III · Late Night',
+        title: "Act III: Larry's Letter & The Final Reckoning",
+        caption: 'Ann handing Larry’s letter to Chris as Joe stands devastated on the porch',
+        summary:
+          'After Joe defends his crime as loyalty to his own sons, Ann hands Chris Larry’s final letter. Larry wrote that after reading about his father’s conviction, he could no longer bear to live—forcing Joe to realize the twenty-one pilots were also his sons.',
+        quote: '“Sure, he was my son. But I think to him they were all my sons. And I guess they were.”',
+        significance:
+          'Expands the possessive pronoun “my” from narrow family self-interest to universal moral responsibility, sealing Joe’s tragic reckoning.',
+        grammar: [
+          {
+            label: 'Deictic Shift in Possessives',
+            text: 'Moves from exclusive “my son” to inclusive “all my sons,” fulfilling the play’s title and ethical thesis.',
+          },
+          {
+            label: 'Epistolary & Past Modals',
+            text: 'Larry’s letter introduces reflective, regret-laden prose that strips away Joe’s remaining legalistic defenses.',
+          },
+        ],
+        image: {
+          src: 'https://images.pexels.com/photos/3826674/pexels-photo-3826674.jpeg?auto=compress&cs=tinysrgb&w=1260',
+          alt: 'A person writing a letter by hand on paper',
+          credit: 'Pexels',
+          creditUrl: 'https://www.pexels.com/photo/3826674/',
+        },
+        // Shown only if the photo cannot load (e.g. offline or a sandboxed preview)
+        fallbackSvg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ann handing Larry's letter to Chris on the porch">
+            <rect width="640" height="360" fill="#1E242B"/>
+            <polygon points="100,82 540,82 590,312 50,312" fill="#2A333C"/>
+            <circle cx="320" cy="108" r="16" fill="#F7F0E6"/>
+            <circle cx="320" cy="108" r="38" fill="#B67B3E" fill-opacity="0.18"/>
+            <circle cx="240" cy="166" r="20" fill="#B67B3E"/>
+            <circle cx="322" cy="170" r="20" fill="#DCE5DC"/>
+            <circle cx="404" cy="172" r="20" fill="#525B64"/>
+            <rect x="276" y="198" width="48" height="34" rx="3" fill="#FAF8F5" stroke="#1E242B" stroke-width="1.5"/>
+            <line x1="284" y1="210" x2="316" y2="210" stroke="#1E242B" stroke-width="1.5"/>
+            <line x1="284" y1="220" x2="308" y2="220" stroke="#525B64" stroke-width="1.5"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'event-6',
+        number: '06',
+        badge: 'Act III · Finale',
+        title: 'Act III: Resolution — Kate Comforting Chris',
+        caption: 'Kate holding and comforting Chris on the back porch steps late at night',
+        summary:
+          'Moments after reading Larry’s letter, Joe goes inside and takes his own life. In the aftermath, Kate holds a shattered Chris on the porch steps, urging him to live on despite the ruin of their household.',
+        quote: '“Don’t take it on yourself. Forget now. Live.”',
+        significance:
+          'Leaves the surviving generation with an unresolved moral burden: honoring justice without being consumed by despair.',
+        grammar: [
+          {
+            label: 'Bare Imperatives of Survival',
+            text: 'Short, unembellished commands (“Forget”, “Live”) contrast with the long, defensive arguments of the earlier acts.',
+          },
+          {
+            label: 'Elliptical Stage Silence',
+            text: 'Minimalist closing lines let syntactic pauses carry the weight of grief after the offstage gunshot.',
+          },
+        ],
+        image: {
+          src: 'https://images.pexels.com/photos/6669802/pexels-photo-6669802.jpeg?auto=compress&cs=tinysrgb&w=1260',
+          alt: 'A young woman holding her head in distress',
+          credit: 'Pexels',
+          creditUrl: 'https://www.pexels.com/photo/6669802/',
+        },
+        // Shown only if the photo cannot load (e.g. offline or a sandboxed preview)
+        fallbackSvg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kate comforting Chris on the porch steps">
+            <rect width="640" height="360" fill="#1A2026"/>
+            <rect x="120" y="92" width="240" height="214" rx="4" fill="#FAF8F5" fill-opacity="0.1"/>
+            <rect x="110" y="256" width="260" height="18" fill="#525B64"/>
+            <rect x="110" y="274" width="280" height="18" fill="#3B4742"/>
+            <circle cx="268" cy="176" r="22" fill="#B67B3E"/>
+            <path d="M234 256 C238 206, 252 198, 268 198 C286 198, 300 206, 304 256 Z" fill="#B67B3E"/>
+            <circle cx="312" cy="196" r="21" fill="#3A5A40"/>
+            <path d="M282 256 C286 216, 298 210, 312 210 C328 210, 340 216, 344 256 Z" fill="#3A5A40"/>
+            <path d="M430 286 L588 264" stroke="#3A5A40" stroke-width="10" stroke-linecap="round"/>
+          </svg>
+        `,
+      },
+    ];
+
+    const timelineEventsEl = document.getElementById('timeline-events');
+
+    // Render the 6 alternating timeline nodes with circular numbered markers
+    EVENTS_DATA.forEach((ev, idx) => {
+      const isLeft = idx % 2 === 0;
+
+      const cardHTML = `
+        <div class="editorial-card bg-surface border border-borderline rounded-2xl overflow-hidden shadow-sm">
+          <figure class="relative aspect-[16/9] w-full bg-cream border-b border-borderline overflow-hidden m-0">
+            ${ev.fallbackSvg}
+            <img
+              src="${ev.image.src}"
+              alt="${ev.image.alt}"
+              loading="eager"
+              referrerpolicy="no-referrer"
+              class="absolute inset-0 w-full h-full object-cover"
+              onload="var c=this.parentElement.querySelector('figcaption'); if(c){c.classList.remove('opacity-0');}"
+              onerror="this.remove();"
+            />
+            <figcaption class="opacity-0 transition-opacity absolute bottom-0 right-0 m-2 px-2 py-0.5 rounded bg-black/55 text-[10px] text-white/90 backdrop-blur-sm">
+              Photo:
+              <a href="${ev.image.creditUrl}" target="_blank" rel="noopener noreferrer" class="underline hover:text-amberlight">${ev.image.credit}</a>
+            </figcaption>
+          </figure>
+
+          <div class="p-6 sm:p-7">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-sagelight text-sage">
+                ${ev.badge}
+              </span>
+              <span class="text-xs font-serif font-semibold text-amberwarm">
+                Event ${ev.number}
+              </span>
+            </div>
+
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-slatechar mb-2 leading-snug">
+              ${ev.title}
+            </h3>
+            <p class="text-xs italic text-mutedtext mb-3">${ev.caption}</p>
+            <p class="text-sm text-mutedtext leading-relaxed">${ev.summary}</p>
+
+            <!-- Expandable 1: Key Quote & Significance -->
+            <div class="mt-5 pt-4 border-t border-borderline/80 space-y-2.5">
+              <button
+                type="button"
+                class="note-toggle w-full flex items-center justify-between gap-3 text-left py-1 group"
+                aria-expanded="false"
+                aria-controls="quote-${ev.id}"
+              >
+                <span class="text-xs sm:text-sm font-semibold text-amberwarm group-hover:text-slatechar transition-colors">
+                  Key Quote &amp; Significance
+                </span>
+                <svg class="chevron-icon w-4 h-4 text-mutedtext shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div id="quote-${ev.id}" class="detail-drawer">
+                <div class="detail-drawer-inner">
+                  <div class="pt-2 pb-1 space-y-2.5">
+                    <blockquote class="p-3.5 rounded-xl bg-amberlight/75 border border-amberwarm/20 font-serif italic text-xs sm:text-sm text-slatechar leading-relaxed">
+                      ${ev.quote}
+                    </blockquote>
+                    <p class="text-xs sm:text-sm text-mutedtext leading-relaxed">
+                      <span class="font-semibold text-slatechar">Significance:</span> ${ev.significance}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Expandable 2: Grammatical Analysis -->
+              <button
+                type="button"
+                class="note-toggle w-full flex items-center justify-between gap-3 text-left py-1 pt-2 border-t border-borderline/50 group"
+                aria-expanded="false"
+                aria-controls="grammar-${ev.id}"
+              >
+                <span class="text-xs sm:text-sm font-semibold text-sage group-hover:text-slatechar transition-colors">
+                  Grammatical Analysis
+                </span>
+                <svg class="chevron-icon w-4 h-4 text-mutedtext shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div id="grammar-${ev.id}" class="detail-drawer">
+                <div class="detail-drawer-inner">
+                  <ul class="pt-2 pb-1 space-y-2.5">
+                    ${ev.grammar
+                      .map(
+                        (g) => `
+                      <li class="text-xs sm:text-sm text-mutedtext leading-relaxed pl-3 border-l-2 border-sage/40">
+                        <span class="font-semibold text-slatechar">${g.label}:</span> ${g.text}
+                      </li>
+                    `
+                      )
+                      .join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const article = document.createElement('article');
+      article.className = 'timeline-item relative grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 items-start';
+      article.innerHTML = `
+        <div
+          aria-hidden="true"
+          class="timeline-marker absolute left-[7px] md:left-1/2 md:-translate-x-1/2 top-7 w-8 h-8 rounded-full bg-cream border-2 border-borderline text-slatechar text-[11px] font-serif font-semibold flex items-center justify-center z-20"
+        >${ev.number}</div>
+        <div class="${isLeft ? 'pl-12 md:pl-0 md:pr-8' : 'hidden md:block'}">${isLeft ? cardHTML : ''}</div>
+        <div class="${!isLeft ? 'pl-12 md:pl-8' : 'hidden md:block'}">${!isLeft ? cardHTML : ''}</div>
+      `;
+      timelineEventsEl.appendChild(article);
+    });
+
+    // Individual & global accordion toggles
+    function setDrawer(btn, open) {
+      btn.setAttribute('aria-expanded', String(open));
+      const drawer = document.getElementById(btn.getAttribute('aria-controls'));
+      if (drawer) drawer.classList.toggle('open', open);
+    }
+
+    const noteButtons = Array.from(document.querySelectorAll('.note-toggle'));
+    noteButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        setDrawer(btn, !isOpen);
+        syncExpandButtonLabel();
+      });
+    });
+
+    const toggleAllBtn = document.getElementById('btn-toggle-all-notes');
+    function syncExpandButtonLabel() {
+      const allOpen = noteButtons.every((b) => b.getAttribute('aria-expanded') === 'true');
+      toggleAllBtn.textContent = allOpen ? 'Collapse All Notes' : 'Expand All Notes';
+    }
+
+    toggleAllBtn.addEventListener('click', () => {
+      const shouldOpen = !noteButtons.every((b) => b.getAttribute('aria-expanded') === 'true');
+      noteButtons.forEach((btn) => setDrawer(btn, shouldOpen));
+      syncExpandButtonLabel();
+    });
+
+    // Scroll reveal observer
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('in-view');
+        });
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -36px 0px' }
+    );
+    document.querySelectorAll('.timeline-item').forEach((el) => observer.observe(el));
+
+    // Reading progress, timeline spine fill, and Back-to-Top visibility
+    const readingBar = document.getElementById('reading-progress');
+    const timelineWrapper = document.getElementById('timeline-wrapper');
+    const timelineProgress = document.getElementById('timeline-progress');
+    const backToTopBtn = document.getElementById('back-to-top');
+
+    function onScroll() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const readPct = docHeight > 0 ? Math.max(0, Math.min(100, (scrollTop / docHeight) * 100)) : 0;
+      readingBar.style.width = `${readPct}%`;
+
+      if (timelineWrapper && timelineProgress) {
+        const rect = timelineWrapper.getBoundingClientRect();
+        const startOffset = window.innerHeight * 0.65;
+        const pct = Math.max(0, Math.min(100, ((startOffset - rect.top) / rect.height) * 100));
+        timelineProgress.style.height = `${pct}%`;
+      }
+
+      const showTop = scrollTop > 420;
+      backToTopBtn.classList.toggle('opacity-0', !showTop);
+      backToTopBtn.classList.toggle('pointer-events-none', !showTop);
+      backToTopBtn.classList.toggle('translate-y-3', !showTop);
+    }
+
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('load', onScroll);
+  </script>
+</body>
+</html>
